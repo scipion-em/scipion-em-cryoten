@@ -1,3 +1,30 @@
+# **************************************************************************
+# *
+# * Authors: Javier Sanchez
+# *          Blanca Pueche (blanca.pueche@cnb.csic.es)
+# *
+# * Unidad de  Bioinformatica of Centro Nacional de Biotecnologia , CSIC
+# *
+# * This program is free software; you can redistribute it and/or modify
+# * it under the terms of the GNU General Public License as published by
+# * the Free Software Foundation; either version 3 of the License, or
+# * (at your option) any later version.
+# *
+# * This program is distributed in the hope that it will be useful,
+# * but WITHOUT ANY WARRANTY; without even the implied warranty of
+# * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# * GNU General Public License for more details.
+# *
+# * You should have received a copy of the GNU General Public License
+# * along with this program; if not, write to the Free Software
+# * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA
+# * 02111-1307  USA
+# *
+# *  All comments concerning this program package may be sent to the
+# *  e-mail address 'scipion@cnb.csic.es'
+# *
+# **************************************************************************
+
 import os
 import shutil
 import subprocess
@@ -7,8 +34,7 @@ from cryoten.__init__ import Plugin
 import pyworkflow.protocol.params as params
 from pyworkflow.utils import Message
 from pwem.protocols import EMProtocol
-from pyworkflow.protocol import String
-from pwem.objects import Volume  # Import the Volume class to define the output
+from pwem.objects import Volume
 
 from cryoten.constants import CRYOTEN_DIC
 
@@ -16,7 +42,6 @@ from cryoten.constants import CRYOTEN_DIC
 class CryotenPrefixEnhace(EMProtocol):
     """
     This protocol will enhance the map using Cryoten software.
-    IMPORTANT: Classes names should be unique, better prefix them
     """
     _label = 'enhance map'
 
