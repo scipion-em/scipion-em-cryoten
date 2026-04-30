@@ -29,14 +29,15 @@ import pwem
 from pyworkflow import VarTypes, MODELLING
 from pyworkflow.utils import Environ
 from scipion.install.funcs import InstallHelper
+from cryoten.constants import CRYOTEN_DIC
 
-__version__ = "1.0.0"
+__version__ = CRYOTEN_DIC['version']
 _references = ['cryoten2025']
 
-CRYOTEN_HOME = 'CRYOTEN_HOME'
+CRYOTEN_HOME = CRYOTEN_DIC['home']
 CRYOTEN_ENV_ACTIVATION = 'CRYOTEN_ENV_ACTIVATION'
 
-DEFAULT_VERSION = "1.0.0"
+DEFAULT_VERSION = CRYOTEN_DIC['version']
 VERSIONS = [DEFAULT_VERSION]
 DEFAULT_ACTIVATION_CMD = "conda activate cryoten_env"
 
@@ -105,22 +106,18 @@ class Plugin(pwem.Plugin):
         )
 
         installer.addCommand(
-            # Clone repo
             "git clone https://github.com/jianlin-cheng/cryoten",
             "cryoten_cloned"
         ).addCommand(
-            # Download weights
             "cd cryoten && "
             "if [ ! -f cryoten_v2.ckpt ]; then "
             "wget https://zenodo.org/records/14736781/files/cryoten_v2.ckpt; fi && "
             "mv cryoten_v2.ckpt cryoten.ckpt",
             "cryoten_weights"
         ).addCommand(
-            # Create conda environment
             f"cd cryoten && conda env create -f environment.yaml -n cryoten-{version}",
             "cryoten_env_created"
         ).addCommand(
-            # Mark installation
             "touch cryoten_installed",
             "cryoten_installed"
         )
@@ -132,6 +129,30 @@ class Plugin(pwem.Plugin):
         )
 
     @classmethod
-    def getProgram(cls, program):
-        """ Returns command line for a CryoTEN program. """
-        return f"{cls.getCondaActivationCmd()} {cls.getCryotenEnvActivation()} && python {program}"
+    def getEnvName(cls, packageDictionary):
+        """ This function returns the name of the conda enviroment for a given package. """
+        return '{}-{}'.format(packageDictionary['name'], packageDictionary['version'])
+
+    @classmethod
+    def getEnvActivationCommand(cls, packageDictionary, condaHook=True):
+        """ This function returns the conda enviroment activation command for a given package. """
+        return '{}conda activate {}'.format(cls.getCondaActivationCmd() if condaHook else '',
+                                            cls.getEnvName(packageDictionary))
+
+
+    @classmethod
+    def runCondaCommand(cls, protocol, args, condaDic, program, cwd=None, popen=False, silent=True, retOut=False):
+        """ General function to run conda commands """
+        result = None
+        fullProgram = f'{cls.getEnvActivationCommand(condaDic)} && {program} '
+        if not popen and not retOut:
+            protocol.runJob(fullProgram, args, env=cls.getEnviron(), cwd=cwd, numberOfThreads=1)
+        else:
+            if not retOut:
+                kwargs = {}
+                if silent:
+                    kwargs = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+                run(fullProgram + args, env=cls.getEnviron(), cwd=cwd, shell=True, **kwargs)
+            else:
+                result = subprocess.check_output(fullProgram + args, cwd=cwd, shell=True, text=True)
+        return result
