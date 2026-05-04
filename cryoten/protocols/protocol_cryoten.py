@@ -27,7 +27,6 @@
 
 import os
 import shutil
-import subprocess
 
 
 from cryoten.__init__ import Plugin
@@ -55,9 +54,6 @@ class CryotenPrefixEnhace(EMProtocol):
         Params:
             form: this is the form to be populated with sections and params.
         """
-        form.addHidden(params.GPU_LIST, params.StringParam, default='0', label="Choose GPU IDs",
-                       help="Add a list of GPU devices that can be used")
-
         form.addSection(label=Message.LABEL_INPUT)
 
         form.addParam('inputVolume', params.PointerParam,
@@ -69,18 +65,6 @@ class CryotenPrefixEnhace(EMProtocol):
     def _insertAllSteps(self):
         self._insertFunctionStep(self.runCryoTENStep)
         self._insertFunctionStep(self.createOutputStep)
-
-    def get_conda_path(self):
-        """Determine the path to the conda.sh script dynamically."""
-        try:
-            result = subprocess.run(['conda', 'info', '--base'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-            base_path = result.stdout.decode('utf-8').strip()
-            if result.returncode == 0 and base_path:
-                return os.path.join(base_path, 'etc', 'profile.d', 'conda.sh')
-            else:
-                raise Exception(f"Failed to determine conda base path: {result.stderr.decode('utf-8')}")
-        except Exception as e:
-            raise Exception(f"An error occurred while determining conda path: {e}")
 
     def runCryoTENStep(self):
         inputMap = self.inputVolume.get().getFileName()
@@ -129,15 +113,9 @@ class CryotenPrefixEnhace(EMProtocol):
         return errors
 
     def _summary(self):
-        """ Summarize what the protocol has done"""
         summary = []
-        summary.append(f"Output file path set to: {self.outputFilePath}")
         return summary
 
     def _methods(self):
         methods = []
-        methods.append("This protocol enhances a map using the Cryoten software.")
         return methods
-
-    def getGPUIds(self):
-        return getattr(self, params.GPU_LIST).get().split(',')

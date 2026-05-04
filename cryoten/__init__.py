@@ -46,7 +46,6 @@ class Plugin(pwem.Plugin):
     _homeVar = CRYOTEN_HOME
     _pathVars = [CRYOTEN_HOME]
     _supportedVersions = [DEFAULT_VERSION]
-    _url = "https://github.com/jianlin-cheng/cryoten"
     _processingField = [MODELLING]
 
     @classmethod
