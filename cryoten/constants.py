@@ -28,3 +28,5 @@ V1 = "1.0"
 
 MYPLUGIN_BINARY = "MYPLUGIN_BINARY"
 MYPLUGIN_HOME = "MYPLUGIN_HOME"
+
+CRYOTEN_DIC = {'name': 'cryoten', 'version': '1.0.0', 'home': 'CRYOTEN_HOME'}
